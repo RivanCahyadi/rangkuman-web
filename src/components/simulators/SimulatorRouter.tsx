@@ -10,6 +10,14 @@ import { BstSimulator } from './BstSimulator';
 import { GraphSimulator } from './GraphSimulator';
 import { MultiListTopoSimulator } from './MultiListTopoSimulator';
 import { ComplexitySimulator } from './ComplexitySimulator';
+import { OsMemorySimulator } from './os/OsMemorySimulator';
+import { OsVirtualMemorySimulator } from './os/OsVirtualMemorySimulator';
+import { OsMassStorageSimulator } from './os/OsMassStorageSimulator';
+import { OsIoSystemsSimulator } from './os/OsIoSystemsSimulator';
+import { OsFsInterfaceSimulator } from './os/OsFsInterfaceSimulator';
+import { OsFsImplementationSimulator } from './os/OsFsImplementationSimulator';
+import { OsProtectionSimulator } from './os/OsProtectionSimulator';
+import { OsSecuritySimulator } from './os/OsSecuritySimulator';
 
 interface SimulatorRouterProps {
   simulatorId: SimulatorId;
@@ -37,5 +45,21 @@ export const SimulatorRouter: React.FC<SimulatorRouterProps> = ({ simulatorId })
       return <MultiListTopoSimulator />;
     case 'complexity':
       return <ComplexitySimulator />;
+    case 'os-memory':
+      return <OsMemorySimulator />;
+    case 'os-virtual-memory':
+      return <OsVirtualMemorySimulator />;
+    case 'os-mass-storage':
+      return <OsMassStorageSimulator />;
+    case 'os-io-systems':
+      return <OsIoSystemsSimulator />;
+    case 'os-fs-interface':
+      return <OsFsInterfaceSimulator />;
+    case 'os-fs-implementation':
+      return <OsFsImplementationSimulator />;
+    case 'os-protection':
+      return <OsProtectionSimulator />;
+    case 'os-security':
+      return <OsSecuritySimulator />;
   }
 };

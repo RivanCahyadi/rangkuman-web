@@ -129,12 +129,13 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
             return (
               <article
                 key={course.id}
+                data-course-theme={course.accentTheme ?? 'teal'}
                 className="rounded-2xl border border-border-light bg-surface p-5 shadow-xs sm:p-6 dark:border-border-dark dark:bg-surface-dark"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-light pb-4 dark:border-border-dark">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-teal-700 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-teal-400 dark:text-zinc-950">
+                      <span className="rounded-md bg-brand-700 px-2 py-0.5 font-mono text-xs font-bold text-white dark:bg-brand-400 dark:text-zinc-950">
                         {course.code}
                       </span>
                       <span className="font-mono text-xs text-ink-muted dark:text-ink-dark-muted">
@@ -144,7 +145,7 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                     <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-ink-dark">
                       {course.name}
                     </h2>
-                    <div className="font-mono text-xs text-teal-800 dark:text-teal-300">
+                    <div className="font-mono text-xs text-brand-800 dark:text-brand-300">
                       {course.semesterInfo}
                     </div>
                     <p className="max-w-2xl text-sm leading-relaxed text-ink-muted dark:text-ink-dark-muted">
@@ -156,13 +157,13 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                   <div className="w-full rounded-xl border border-border-light bg-paper-subtle/60 p-3.5 sm:w-64 dark:border-border-dark dark:bg-surface-dark-subtle">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-ink-muted dark:text-ink-dark-muted">Progres Materi</span>
-                      <span className="font-mono font-bold text-teal-700 tabular-nums dark:text-teal-300">
+                      <span className="font-mono font-bold text-brand-700 tabular-nums dark:text-brand-300">
                         {stats.pct}% ({stats.understoodCount}/{stats.totalSections})
                       </span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                       <div
-                        className="h-full rounded-full bg-accent transition-all duration-300 dark:bg-teal-400"
+                        className="h-full rounded-full bg-accent transition-all duration-300 dark:bg-brand-400"
                         style={{ width: `${stats.pct}%` }}
                       />
                     </div>
@@ -184,52 +185,52 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                   <a
                     href={catatanPath}
                     onClick={(e) => handleLinkClick(e, catatanPath)}
-                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-paper-subtle/60 p-3.5 transition-colors duration-150 hover:border-teal-500/60 hover:bg-teal-50/60 dark:border-border-dark dark:bg-surface-dark-subtle dark:hover:border-teal-500/50 dark:hover:bg-teal-950/35"
+                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-paper-subtle/60 p-3.5 transition-colors duration-150 hover:border-brand-500/60 hover:bg-brand-50/60 dark:border-border-dark dark:bg-surface-dark-subtle dark:hover:border-brand-500/50 dark:hover:bg-brand-950/35"
                   >
                     <div className="min-w-0">
                       <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-ink-dark">
-                        <BookOpen className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                        <BookOpen className="h-4 w-4 text-brand-700 dark:text-brand-400" />
                         <span>Catatan Materi</span>
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-ink-muted dark:text-ink-dark-muted">
                         {catatanPath}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" />
                   </a>
 
                   <a
                     href={latihanPath}
                     onClick={(e) => handleLinkClick(e, latihanPath)}
-                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-teal-300/80 bg-teal-50/70 p-3.5 transition-colors duration-150 hover:border-teal-500 hover:bg-teal-100/70 dark:border-teal-800 dark:bg-teal-950/40 dark:hover:bg-teal-900/50"
+                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-brand-300/80 bg-brand-50/70 p-3.5 transition-colors duration-150 hover:border-brand-500 hover:bg-brand-100/70 dark:border-brand-800 dark:bg-brand-950/40 dark:hover:bg-brand-900/50"
                   >
                     <div className="min-w-0">
-                      <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-950 dark:text-teal-100">
-                        <GraduationCap className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                      <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-950 dark:text-brand-100">
+                        <GraduationCap className="h-4 w-4 text-brand-700 dark:text-brand-300" />
                         <span>Latihan &amp; Simulasi UAS</span>
                       </div>
-                      <div className="mt-0.5 truncate font-mono text-[11px] text-teal-800/80 dark:text-teal-300/80">
+                      <div className="mt-0.5 truncate font-mono text-[11px] text-brand-800/80 dark:text-brand-300/80">
                         {latihanPath}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" />
                   </a>
 
                   <a
                     href={simulatorPath}
                     onClick={(e) => handleLinkClick(e, simulatorPath)}
-                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-paper-subtle/60 p-3.5 transition-colors duration-150 hover:border-teal-500/60 hover:bg-teal-50/60 dark:border-border-dark dark:bg-surface-dark-subtle dark:hover:border-teal-500/50 dark:hover:bg-teal-950/35"
+                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-paper-subtle/60 p-3.5 transition-colors duration-150 hover:border-brand-500/60 hover:bg-brand-50/60 dark:border-border-dark dark:bg-surface-dark-subtle dark:hover:border-brand-500/50 dark:hover:bg-brand-950/35"
                   >
                     <div className="min-w-0">
                       <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-ink-dark">
-                        <SlidersHorizontal className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                        <SlidersHorizontal className="h-4 w-4 text-brand-700 dark:text-brand-400" />
                         <span>Lab Simulator</span>
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[11px] text-ink-muted dark:text-ink-dark-muted">
                         {simulatorPath}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" />
                   </a>
                 </div>
 
@@ -242,7 +243,7 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyUrl(`${course.id}-catatan`, catatanPath)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-teal-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-brand-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
                     >
                       {copiedKey === `${course.id}-catatan` ? (
                         <>
@@ -251,7 +252,7 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+                          <Copy className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
                           <span>Salin Link Catatan</span>
                         </>
                       )}
@@ -260,7 +261,7 @@ export const HomeCatalogView: React.FC<HomeCatalogViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyUrl(`${course.id}-latihan`, latihanPath)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 transition-colors duration-150 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-900 transition-colors duration-150 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-200 dark:hover:bg-brand-900/60"
                     >
                       {copiedKey === `${course.id}-latihan` ? (
                         <>

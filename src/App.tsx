@@ -109,7 +109,10 @@ const CourseShell: React.FC<CourseShellProps> = ({
   };
 
   return (
-    <div className="flex min-h-screen bg-paper text-ink dark:bg-canvas-dark dark:text-ink-dark">
+    <div
+      data-course-theme={course.accentTheme ?? 'teal'}
+      className="flex min-h-screen bg-paper text-ink dark:bg-canvas-dark dark:text-ink-dark"
+    >
       {/* Sidebar */}
       {desktopSidebarOpen && (
         <Sidebar
@@ -173,7 +176,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
                 aria-label="Tampilkan sidebar"
                 className="hidden shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border-light bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-paper-subtle lg:inline-flex dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
               >
-                <PanelLeftOpen className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                <PanelLeftOpen className="h-4 w-4 text-brand-700 dark:text-brand-400" />
                 <span>Daftar Bab</span>
               </button>
             )}
@@ -203,7 +206,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
                 </>
               ) : (
                 <>
-                  <Link2 className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+                  <Link2 className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
                   <span className="hidden md:inline">Salin Link</span>
                 </>
               )}
@@ -220,7 +223,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
               }}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors duration-150 sm:px-2.5 ${
                 view === 'lab'
-                  ? 'border-teal-600 bg-accent text-white dark:border-teal-400 dark:bg-teal-500 dark:text-zinc-950'
+                  ? 'border-brand-600 bg-accent text-white dark:border-brand-400 dark:bg-brand-400 dark:text-zinc-950'
                   : 'border-border-light bg-surface text-ink hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle'
               }`}
             >
@@ -238,7 +241,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
                   handleOpenUas();
                 }
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-2 py-1.5 text-xs font-semibold text-teal-900 transition-colors duration-150 hover:bg-teal-100 sm:px-2.5 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-2 py-1.5 text-xs font-semibold text-brand-900 transition-colors duration-150 hover:bg-brand-100 sm:px-2.5 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-200 dark:hover:bg-brand-900/60"
             >
               <GraduationCap className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{view === 'uas' ? 'Kembali ke Materi' : 'Mockup UAS'}</span>
@@ -251,7 +254,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
               aria-label="Ganti mode terang/gelap"
               className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border-light bg-surface p-1.5 text-ink hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
             >
-              {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-teal-700" />}
+              {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-brand-700" />}
             </button>
           </div>
         </header>
@@ -262,6 +265,7 @@ const CourseShell: React.FC<CourseShellProps> = ({
               chapter={activeChapter}
               prevChapter={prevChapter}
               nextChapter={nextChapter}
+              courseCodeBadge={course.codeBlockDefaultBadge}
               understoodSections={progress.understoodSections}
               onToggleUnderstood={toggleUnderstood}
               onSelectChapter={handleSelectChapter}

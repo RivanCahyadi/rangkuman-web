@@ -62,7 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onGoHome();
             onCloseMobile();
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-teal-700 transition-colors duration-150 hover:bg-paper-subtle hover:text-teal-900 dark:text-teal-400 dark:hover:bg-surface-dark-subtle dark:hover:text-teal-200"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-brand-700 transition-colors duration-150 hover:bg-paper-subtle hover:text-brand-900 dark:text-brand-400 dark:hover:bg-surface-dark-subtle dark:hover:text-brand-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Semua Mata Kuliah</span>
@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Course Title Header */}
       <div className="flex items-start justify-between gap-2 border-b border-border-light px-4 py-3.5 dark:border-border-dark">
         <div className="min-w-0">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">
             {course.code} · ITB
           </div>
           <div className="mt-0.5 font-display text-base leading-snug font-bold text-ink dark:text-ink-dark">
@@ -101,13 +101,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="border-b border-border-light px-4 py-3 dark:border-border-dark">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-ink-muted dark:text-ink-dark-muted">Kesiapan Belajar</span>
-          <span className="font-mono font-bold text-teal-700 tabular-nums dark:text-teal-300">
+          <span className="font-mono font-bold text-brand-700 tabular-nums dark:text-brand-300">
             {pct}% ({understoodSections.length}/{totalSections})
           </span>
         </div>
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-subtle dark:bg-surface-dark-subtle">
           <div
-            className="h-full rounded-full bg-accent transition-all duration-300 dark:bg-teal-400"
+            className="h-full rounded-full bg-accent transition-all duration-300 dark:bg-brand-400"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -123,8 +123,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors duration-150 ${
             activeView === 'uas'
-              ? 'border-teal-600 bg-accent text-white dark:border-teal-400 dark:bg-teal-500 dark:text-zinc-950'
-              : 'border-teal-300/80 bg-teal-50/70 text-teal-900 hover:bg-teal-100/70 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70'
+              ? 'border-brand-600 bg-accent text-white dark:border-brand-400 dark:bg-brand-400 dark:text-zinc-950'
+              : 'border-brand-300/80 bg-brand-50/70 text-brand-900 hover:bg-brand-100/70 dark:border-brand-800 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:bg-brand-950/70'
           }`}
         >
           <span className="inline-flex items-center gap-2">
@@ -135,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
               activeView === 'uas'
                 ? 'bg-white/20 text-white dark:bg-black/15 dark:text-zinc-950'
-                : 'bg-teal-700 text-white dark:bg-teal-400 dark:text-zinc-950'
+                : 'bg-brand-700 text-white dark:bg-brand-400 dark:text-zinc-950'
             }`}
           >
             {course.uasQuestions.length} Soal
@@ -150,8 +150,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors duration-150 ${
             activeView === 'lab'
-              ? 'border-teal-600 bg-accent text-white dark:border-teal-400 dark:bg-teal-500 dark:text-zinc-950'
-              : 'border-border-light bg-paper-subtle/70 text-ink hover:border-teal-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark dark:hover:bg-zinc-800'
+              ? 'border-brand-600 bg-accent text-white dark:border-brand-400 dark:bg-brand-400 dark:text-zinc-950'
+              : 'border-border-light bg-paper-subtle/70 text-ink hover:border-brand-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark dark:hover:bg-zinc-800'
           }`}
         >
           <span className="inline-flex items-center gap-2">
@@ -193,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 ${
                     isActive
-                      ? 'bg-paper-subtle font-semibold text-teal-800 ring-1 ring-teal-500/30 dark:bg-surface-dark-subtle dark:text-teal-300'
+                      ? 'bg-paper-subtle font-semibold text-brand-800 ring-1 ring-brand-500/30 dark:bg-surface-dark-subtle dark:text-brand-300'
                       : 'text-ink-muted hover:bg-paper-subtle/60 hover:text-ink dark:text-ink-dark-muted dark:hover:bg-surface-dark-subtle/60 dark:hover:text-ink-dark'
                   }`}
                 >
@@ -226,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onToggleTheme}
           className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border-light bg-paper-subtle/70 px-2.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark dark:hover:bg-zinc-800"
         >
-          {dark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-teal-700" />}
+          {dark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-brand-700" />}
           <span>{dark ? 'Mode Terang' : 'Mode Gelap'}</span>
         </button>
 

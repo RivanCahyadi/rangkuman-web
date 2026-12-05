@@ -73,6 +73,60 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
 
+  // Reset UI view state when switching between courses (e.g., IF2110 <-> IF2130)
+  useEffect(() => {
+    setMode('study');
+    setStage('setup');
+    setChapterFilter('all');
+    setCurrentIdx(0);
+    setMcAnswers({});
+    setTraceAnswers({});
+    setRubricChecks({});
+    setFlagged({});
+    setCheckedInStudy({});
+    setShowHint({});
+    setReviewFilter('all');
+  }, [course.id]);
+
+  const questionCounts = useMemo(() => {
+    let mc = 0;
+    let trace = 0;
+    let essay = 0;
+    let pastUas = 0;
+    for (const q of course.uasQuestions) {
+      if (q.type === 'multiple-choice') mc += 1;
+      else if (q.type === 'trace-input') trace += 1;
+      else essay += 1;
+      if (q.isPastUas) pastUas += 1;
+    }
+    return { mc, trace, essay, pastUas };
+  }, [course.uasQuestions]);
+
+  const chapterFilters = useMemo(() => {
+    const countsByChapter = new Map<string, number>();
+    for (const q of course.uasQuestions) {
+      countsByChapter.set(q.chapterId, (countsByChapter.get(q.chapterId) ?? 0) + 1);
+    }
+    const filters: { id: string; label: string }[] = [
+      { id: 'all', label: `Semua (${course.uasQuestions.length})` }
+    ];
+    if (questionCounts.pastUas > 0) {
+      filters.push({
+        id: 'past-uas',
+        label: `Fokus UAS (${questionCounts.pastUas})`
+      });
+    }
+    for (const ch of course.chapters) {
+      if (countsByChapter.has(ch.id)) {
+        filters.push({
+          id: ch.id,
+          label: ch.shortTitle
+        });
+      }
+    }
+    return filters;
+  }, [course.chapters, course.uasQuestions, questionCounts.pastUas]);
+
   const activeQuestions = useMemo(() => {
     if (mode === 'exam') return course.uasQuestions;
     if (chapterFilter === 'all') return course.uasQuestions;
@@ -215,15 +269,16 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
       {/* Header + Mode Switch */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border-light pb-5 dark:border-border-dark">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/80 bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-300/80 bg-brand-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-800 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-300">
             <GraduationCap className="h-3.5 w-3.5" />
-            <span>Dual-Mode Mockup UAS · Murni Notasi Algoritma</span>
+            <span>{course.uasBadgeText ?? 'Dual-Mode Mockup UAS'}</span>
           </div>
           <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-ink-dark">
             Simulasi UAS {course.code} {course.name}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted dark:text-ink-dark-muted">
-            Mencakup {course.uasQuestions.length} soal campuran (Pilihan Ganda Konseptual, Trace Output Notasi, dan 4 Soal Uraian Asli UAS 2025/2026 lengkap dengan rubrik penilaian mandiri).
+            {course.uasSummaryText ??
+              `Mencakup ${course.uasQuestions.length} soal campuran (${questionCounts.mc} Pilihan Ganda, ${questionCounts.trace} Trace Hitungan/Output, dan ${questionCounts.essay} Soal Uraian lengkap dengan rubrik penilaian mandiri).`}
           </p>
         </div>
 
@@ -238,7 +293,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
             }}
             className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
               mode === 'study'
-                ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                 : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted'
             }`}
           >
@@ -252,7 +307,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
             }}
             className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
               mode === 'exam'
-                ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                 : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted'
             }`}
           >
@@ -269,7 +324,8 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
               Atur Sesi Simulasi UAS (Timer &amp; Evaluasi Tertahan)
             </h2>
             <p className="text-sm leading-relaxed text-ink-muted dark:text-ink-dark-muted">
-              Dalam mode ujian, seluruh {course.uasQuestions.length} soal dikerjakan dengan hitung mundur. Pembahasan dan kunci Notasi Algoritma baru dibuka sesudah tombol <strong>Kumpulkan &amp; Lihat Nilai</strong> ditekan (atau otomatis saat waktu habis).
+              {course.uasExamNote ??
+                `Dalam mode ujian, seluruh ${course.uasQuestions.length} soal dikerjakan dengan hitung mundur. Pembahasan dan kunci jawaban baru dibuka sesudah tombol Kumpulkan & Lihat Nilai ditekan (atau otomatis saat waktu habis).`}
             </p>
 
             <div className="space-y-2">
@@ -284,7 +340,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                     onClick={() => setExamMinutes(m)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold tabular-nums transition-colors duration-150 ${
                       examMinutes === m
-                        ? 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/50 dark:text-teal-200'
+                        ? 'border-brand-600 bg-brand-50 text-brand-900 dark:border-brand-400 dark:bg-brand-950/50 dark:text-brand-200'
                         : 'border-border-light bg-paper-subtle/60 text-ink-muted hover:text-ink dark:border-border-dark dark:bg-surface-dark-subtle'
                     }`}
                   >
@@ -299,7 +355,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
               <button
                 type="button"
                 onClick={handleStartExam}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950 dark:hover:bg-brand-300"
               >
                 <Play className="h-4 w-4" />
                 <span>Mulai Simulasi UAS ({examMinutes} Menit)</span>
@@ -314,21 +370,23 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
             <ul className="space-y-2 text-xs text-ink dark:text-ink-dark">
               <li className="flex justify-between">
                 <span>Pilihan Ganda Konseptual</span>
-                <span className="font-mono font-bold tabular-nums">7 soal</span>
+                <span className="font-mono font-bold tabular-nums">{questionCounts.mc} soal</span>
               </li>
               <li className="flex justify-between">
-                <span>Trace Output Notasi</span>
-                <span className="font-mono font-bold tabular-nums">5 soal</span>
+                <span>Trace Hitungan / Output</span>
+                <span className="font-mono font-bold tabular-nums">{questionCounts.trace} soal</span>
               </li>
               <li className="flex justify-between">
-                <span>Uraian Asli UAS 2025/2026</span>
-                <span className="font-mono font-bold text-teal-700 tabular-nums dark:text-teal-300">4 soal</span>
+                <span>Uraian Pola UAS + Rubrik</span>
+                <span className="font-mono font-bold text-brand-700 tabular-nums dark:text-brand-300">
+                  {questionCounts.essay} soal
+                </span>
               </li>
             </ul>
             {lastAttempt && (
               <div className="mt-3 border-t border-border-light pt-3 text-xs dark:border-border-dark">
                 <div className="text-ink-muted dark:text-ink-dark-muted">Percobaan terakhir:</div>
-                <div className="mt-1 font-mono text-lg font-bold text-teal-700 tabular-nums dark:text-teal-300">
+                <div className="mt-1 font-mono text-lg font-bold text-brand-700 tabular-nums dark:text-brand-300">
                   {lastAttempt.scorePercent}% ({lastAttempt.earnedPoints}/{lastAttempt.totalPoints} poin)
                 </div>
               </div>
@@ -341,20 +399,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
       {mode === 'study' && stage !== 'review' && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-light bg-surface px-3.5 py-2.5 dark:border-border-dark dark:bg-surface-dark">
           <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: 'all', label: `Semua (${course.uasQuestions.length})` },
-              {
-                id: 'past-uas',
-                label: `Fokus UAS 2025/2026 (${course.uasQuestions.filter((q) => q.isPastUas).length})`
-              },
-              { id: 'mesin-abstrak', label: 'Mesin Kata' },
-              { id: 'list-rekursif', label: 'List Rekursif' },
-              { id: 'pohon-biner', label: 'Pohon Biner' },
-              { id: 'binary-search-tree', label: 'BST' },
-              { id: 'graf', label: 'Graf' },
-              { id: 'multilist-toposort', label: 'Multi-List' },
-              { id: 'kompleksitas-struktur-data', label: 'Kompleksitas' }
-            ].map((f) => (
+            {chapterFilters.map((f) => (
               <button
                 key={f.id}
                 type="button"
@@ -365,7 +410,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                 }}
                 className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   chapterFilter === f.id
-                    ? 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/50 dark:text-teal-200'
+                    ? 'border-brand-600 bg-brand-50 text-brand-900 dark:border-brand-400 dark:bg-brand-950/50 dark:text-brand-200'
                     : 'border-border-light bg-paper-subtle/50 text-ink-muted hover:text-ink dark:border-border-dark dark:bg-surface-dark-subtle'
                 }`}
               >
@@ -377,7 +422,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
           <button
             type="button"
             onClick={handleFinishExam}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-600/50 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 dark:border-teal-700 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-600/50 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-900 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/50 dark:text-brand-200 dark:hover:bg-brand-900/60"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Lihat Ringkasan Skor</span>
@@ -397,7 +442,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   <span className="rounded-md bg-paper-subtle px-2 py-0.5 font-mono text-xs font-bold text-ink tabular-nums dark:bg-surface-dark-subtle dark:text-ink-dark">
                     Soal {safeIdx + 1} / {activeQuestions.length}
                   </span>
-                  <span className="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
+                  <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800 dark:bg-brand-950/50 dark:text-brand-300">
                     {currentQ.chapterLabel}
                   </span>
                   {currentQ.isPastUas && (
@@ -428,7 +473,11 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
 
               {currentQ.notationSnippet && (
                 <div className="mt-4">
-                  <NotationCodeBlock code={currentQ.notationSnippet} compact />
+                  <NotationCodeBlock
+                    code={currentQ.notationSnippet}
+                    badge={course.codeBlockDefaultBadge}
+                    compact
+                  />
                 </div>
               )}
 
@@ -441,7 +490,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                       const revealed = isRevealed(currentQ.id);
                       const isCorrectOpt = idx === currentQ.correctOptionIndex;
                       let stateCls =
-                        'border-border-light bg-paper-subtle/40 hover:border-teal-500/60 dark:border-border-dark dark:bg-surface-dark-subtle/40';
+                        'border-border-light bg-paper-subtle/40 hover:border-brand-500/60 dark:border-border-dark dark:bg-surface-dark-subtle/40';
                       if (revealed) {
                         if (isCorrectOpt) {
                           stateCls =
@@ -452,7 +501,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                         }
                       } else if (selected) {
                         stateCls =
-                          'border-teal-600 bg-teal-50 text-teal-950 dark:border-teal-400 dark:bg-teal-950/50 dark:text-teal-100';
+                          'border-brand-600 bg-brand-50 text-brand-950 dark:border-brand-400 dark:bg-brand-950/50 dark:text-brand-100';
                       }
 
                       return (
@@ -465,7 +514,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                               setCheckedInStudy((prev) => ({ ...prev, [currentQ.id]: true }));
                             }
                           }}
-                          className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${stateCls}`}
+                          className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${stateCls}`}
                         >
                           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current font-mono text-xs font-bold">
                             {String.fromCharCode(65 + idx)}
@@ -488,13 +537,13 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                         value={traceAnswers[currentQ.id] ?? ''}
                         onChange={(e) => setTraceAnswers((prev) => ({ ...prev, [currentQ.id]: e.target.value }))}
                         placeholder={currentQ.inputPlaceholder}
-                        className="flex-1 rounded-xl border border-border-light bg-paper-subtle/50 px-3.5 py-2.5 font-mono text-sm text-ink focus:border-teal-600 focus:outline-none dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark"
+                        className="flex-1 rounded-xl border border-border-light bg-paper-subtle/50 px-3.5 py-2.5 font-mono text-sm text-ink focus:border-brand-600 focus:outline-none dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark"
                       />
                       {mode === 'study' && (
                         <button
                           type="button"
                           onClick={() => setCheckedInStudy((prev) => ({ ...prev, [currentQ.id]: true }))}
-                          className="cursor-pointer rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                          className="cursor-pointer rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
                         >
                           Periksa Jawaban
                         </button>
@@ -505,26 +554,31 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
 
                 {currentQ.type === 'essay-rubric' && (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <label className="font-semibold text-ink-muted dark:text-ink-dark-muted">
-                        Draf Notasi Algoritma (tersimpan otomatis di browser)
+                        {course.essayDraftLabel ?? 'Draf Jawaban (tersimpan otomatis di browser)'}
                       </label>
-                      <span className="font-mono text-[11px] text-teal-700 dark:text-teal-300">
-                        Tip: pakai ←, →, ↑, NIL
-                      </span>
+                      {course.essayDraftTip && (
+                        <span className="font-mono text-[11px] text-brand-700 dark:text-brand-300">
+                          {course.essayDraftTip}
+                        </span>
+                      )}
                     </div>
                     <textarea
                       rows={9}
                       value={essayDrafts[currentQ.id] ?? ''}
                       onChange={(e) => onSaveEssayDraft(currentQ.id, e.target.value)}
-                      placeholder={`{ Tulis realisasi Notasi Algoritma di sini... }\nKAMUS LOKAL\n  ...\nALGORITMA\n  ...`}
-                      className="w-full rounded-xl border border-border-light bg-paper-subtle/40 p-3.5 font-mono text-xs leading-relaxed text-ink focus:border-teal-600 focus:outline-none dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark"
+                      placeholder={
+                        course.essayDraftPlaceholder ??
+                        'Tulis poin-poin jawaban atau langkah perhitunganmu di sini sebelum membuka kunci...'
+                      }
+                      className="w-full rounded-xl border border-border-light bg-paper-subtle/40 p-3.5 font-mono text-xs leading-relaxed text-ink focus:border-brand-600 focus:outline-none dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark"
                     />
                     {mode === 'study' && (
                       <button
                         type="button"
                         onClick={() => setCheckedInStudy((prev) => ({ ...prev, [currentQ.id]: true }))}
-                        className="cursor-pointer rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                        className="cursor-pointer rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
                       >
                         Buka Jawaban Referensi &amp; Rubrik Penilaian Mandiri
                       </button>
@@ -539,13 +593,13 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowHint((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-teal-700 hover:underline dark:text-teal-400"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline dark:text-brand-400"
                   >
                     <HelpCircle className="h-3.5 w-3.5" />
                     <span>{showHint[currentQ.id] ? 'Sembunyikan Petunjuk' : 'Lihat Petunjuk (Hint)'}</span>
                   </button>
                   {showHint[currentQ.id] && (
-                    <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-teal-950 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">
+                    <div className="mt-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-2 text-xs text-brand-950 dark:border-brand-900 dark:bg-brand-950/40 dark:text-brand-200">
                       {currentQ.hint}
                     </div>
                   )}
@@ -585,8 +639,9 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   {currentQ.type === 'essay-rubric' && currentQ.referenceSolution && (
                     <div className="space-y-3">
                       <NotationCodeBlock
-                        title="Jawaban Referensi Resmi (Notasi Algoritma ITB)"
+                        title={course.referenceSolutionTitle ?? 'Jawaban Referensi Resmi'}
                         code={currentQ.referenceSolution}
+                        badge={course.codeBlockDefaultBadge ?? 'Referensi UAS'}
                         variant="uas-pattern"
                         compact
                       />
@@ -606,11 +661,11 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                                   type="checkbox"
                                   checked={checked}
                                   onChange={() => toggleRubric(currentQ.id, crit.id)}
-                                  className="mt-0.5 h-4 w-4 accent-teal-600"
+                                  className="mt-0.5 h-4 w-4 accent-brand-600"
                                 />
                                 <span className="flex-1 leading-snug">
                                   {crit.label}{' '}
-                                  <span className="font-mono font-semibold text-teal-700 dark:text-teal-300">
+                                  <span className="font-mono font-semibold text-brand-700 dark:text-brand-300">
                                     (+{crit.points} poin)
                                   </span>
                                 </span>
@@ -628,7 +683,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onJumpToSection(currentQ.chapterId, currentQ.sectionId)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-light bg-paper-subtle px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 dark:border-border-dark dark:bg-surface-dark-subtle dark:text-teal-300 dark:hover:bg-teal-950/50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-light bg-paper-subtle px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50 dark:border-border-dark dark:bg-surface-dark-subtle dark:text-brand-300 dark:hover:bg-brand-950/50"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     <span>Pelajari Ulang Topik Ini ({currentQ.chapterLabel})</span>
@@ -650,7 +705,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setCurrentIdx((i) => Math.min(activeQuestions.length - 1, i + 1))}
-                    className="cursor-pointer rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                    className="cursor-pointer rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
                   >
                     Soal Berikutnya →
                   </button>
@@ -676,7 +731,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted dark:text-ink-dark-muted">
                     Sisa Waktu UAS
                   </span>
-                  <Clock className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                  <Clock className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 </div>
                 <div
                   className={`mt-1 font-mono text-3xl font-bold tabular-nums ${
@@ -688,7 +743,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                 <button
                   type="button"
                   onClick={handleFinishExam}
-                  className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                  className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Kumpulkan &amp; Lihat Nilai</span>
@@ -715,7 +770,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                       onClick={() => setCurrentIdx(idx)}
                       className={`relative flex h-10 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors duration-150 ${
                         isCur
-                          ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-400 dark:bg-teal-400 dark:text-zinc-950'
+                          ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-zinc-950'
                           : isFlg
                             ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-200'
                             : answered
@@ -756,9 +811,9 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
         <div className="space-y-6">
           {/* Score Card + Per-Chapter Breakdown */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="flex flex-col justify-between rounded-2xl border border-teal-300/80 bg-teal-50/70 p-6 lg:col-span-4 dark:border-teal-800 dark:bg-teal-950/35">
+            <div className="flex flex-col justify-between rounded-2xl border border-brand-300/80 bg-brand-50/70 p-6 lg:col-span-4 dark:border-brand-800 dark:bg-brand-950/35">
               <div>
-                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-300">
                   Ringkasan Hasil {mode === 'exam' ? 'Simulasi UAS' : 'Latihan'}
                 </div>
                 <div className="mt-2 font-display text-5xl font-bold text-ink tabular-nums dark:text-ink-dark">
@@ -769,7 +824,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   {mode === 'exam' ? ` · Durasi ${formatTimer(elapsedSeconds)}` : ''}
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-ink-muted dark:text-ink-dark-muted">
-                  Untuk 4 soal uraian UAS 2025/2026 di bawah, centang rubrik self-check sesuai draf jawabanmu agar skor akhir langsung terbarui akurat.
+                  Untuk soal uraian di bawah, centang rubrik self-check sesuai draf jawabanmu agar skor akhir langsung terbarui akurat.
                 </p>
               </div>
               <button
@@ -778,7 +833,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                   setStage(mode === 'exam' ? 'setup' : 'running');
                   setCurrentIdx(0);
                 }}
-                className="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                className="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>{mode === 'exam' ? 'Ulangi Simulasi UAS' : 'Kembali ke Latihan'}</span>
@@ -799,7 +854,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-ink dark:text-ink-dark">{b.label}</span>
-                        <span className="font-mono font-bold tabular-nums text-teal-700 dark:text-teal-300">
+                        <span className="font-mono font-bold tabular-nums text-brand-700 dark:text-brand-300">
                           {pct}%
                         </span>
                       </div>
@@ -833,7 +888,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                 onClick={() => setReviewFilter(k)}
                 className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                   reviewFilter === k
-                    ? 'border-teal-600 bg-teal-50 text-teal-900 dark:border-teal-400 dark:bg-teal-950/50 dark:text-teal-200'
+                    ? 'border-brand-600 bg-brand-50 text-brand-900 dark:border-brand-400 dark:bg-brand-950/50 dark:text-brand-200'
                     : 'border-border-light bg-surface text-ink-muted dark:border-border-dark dark:bg-surface-dark'
                 }`}
               >
@@ -871,7 +926,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                             {res.earned}/{res.max} poin
                           </span>
                         </span>
-                        <span className="text-xs font-semibold text-teal-800 dark:text-teal-300">{q.chapterLabel}</span>
+                        <span className="text-xs font-semibold text-brand-800 dark:text-brand-300">{q.chapterLabel}</span>
                         {q.isPastUas && (
                           <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10.5px] font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
                             {q.pastUasLabel}
@@ -881,7 +936,7 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onJumpToSection(q.chapterId, q.sectionId)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border-light bg-paper-subtle px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 dark:border-border-dark dark:bg-surface-dark-subtle dark:text-teal-300 dark:hover:bg-teal-950/50"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border-light bg-paper-subtle px-2.5 py-1 text-xs font-semibold text-brand-800 hover:bg-brand-50 dark:border-border-dark dark:bg-surface-dark-subtle dark:text-brand-300 dark:hover:bg-brand-950/50"
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         <span>Pelajari Ulang Topik Ini</span>
@@ -916,8 +971,9 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                     {q.type === 'essay-rubric' && q.referenceSolution && (
                       <div className="space-y-3">
                         <NotationCodeBlock
-                          title="Jawaban Referensi (Notasi Algoritma ITB)"
+                          title={course.referenceSolutionTitle ?? 'Jawaban Referensi Resmi'}
                           code={q.referenceSolution}
+                          badge={course.codeBlockDefaultBadge ?? 'Referensi UAS'}
                           variant="uas-pattern"
                           compact
                         />
@@ -934,11 +990,11 @@ export const UasMockupView: React.FC<UasMockupViewProps> = ({
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() => toggleRubric(q.id, crit.id)}
-                                    className="mt-0.5 h-4 w-4 accent-teal-600"
+                                    className="mt-0.5 h-4 w-4 accent-brand-600"
                                   />
                                   <span>
                                     {crit.label}{' '}
-                                    <span className="font-mono font-semibold text-teal-700 dark:text-teal-300">
+                                    <span className="font-mono font-semibold text-brand-700 dark:text-brand-300">
                                       (+{crit.points} poin)
                                     </span>
                                   </span>

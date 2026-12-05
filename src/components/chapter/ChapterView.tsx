@@ -22,6 +22,7 @@ interface ChapterViewProps {
   chapter: Chapter;
   prevChapter?: Chapter;
   nextChapter?: Chapter;
+  courseCodeBadge?: string;
   understoodSections: string[];
   onToggleUnderstood: (sectionKey: string) => void;
   onSelectChapter: (chapterId: string) => void;
@@ -35,6 +36,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
   chapter,
   prevChapter,
   nextChapter,
+  courseCodeBadge,
   understoodSections,
   onToggleUnderstood,
   onSelectChapter,
@@ -62,7 +64,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
   const simulatorHeader = (isModal: boolean) => (
     <div className="mb-3.5 flex items-start justify-between gap-3 border-b border-border-light pb-3 dark:border-border-dark">
       <div className="min-w-0">
-        <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+        <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Simulator State Nyata</span>
         </div>
@@ -89,7 +91,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
           type="button"
           onClick={() => setModalOpen(true)}
           aria-label="Perluas simulator ke modal layar penuh"
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border-light bg-paper-subtle/80 px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:border-teal-500/50 hover:text-ink dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark-muted dark:hover:text-ink-dark"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border-light bg-paper-subtle/80 px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:border-brand-500/50 hover:text-ink dark:border-border-dark dark:bg-surface-dark-subtle dark:text-ink-dark-muted dark:hover:text-ink-dark"
         >
           <Maximize2 className="h-3.5 w-3.5" />
           <span>Perluas</span>
@@ -104,7 +106,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
       <header className="mb-6 border-b border-border-light pb-5 dark:border-border-dark">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-paper-subtle px-2 py-0.5 font-mono text-xs font-bold text-teal-800 dark:bg-surface-dark-subtle dark:text-teal-300">
+            <span className="rounded-md bg-paper-subtle px-2 py-0.5 font-mono text-xs font-bold text-brand-800 dark:bg-surface-dark-subtle dark:text-brand-300">
               BAB {chapter.number}
             </span>
             {chapter.uasBadge && (
@@ -134,7 +136,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                   onClick={() => setLayoutMode(id)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                     active
-                      ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                      ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                       : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted dark:hover:text-ink-dark'
                   }`}
                 >
@@ -157,7 +159,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
             onClick={() => setMobileTab('read')}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors duration-150 ${
               mobileTab === 'read'
-                ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                 : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted'
             }`}
           >
@@ -169,7 +171,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
             onClick={() => setMobileTab('sim')}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors duration-150 ${
               mobileTab === 'sim'
-                ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                 : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted'
             }`}
           >
@@ -204,7 +206,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-900 hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-200 dark:hover:bg-brand-900/60"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Buka Simulator di Modal</span>
@@ -213,15 +215,15 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
           )}
 
           {/* "Intinya Gini" 3-Point Box */}
-          <section className="rounded-2xl border border-teal-300/70 bg-teal-50/60 p-5 dark:border-teal-900/80 dark:bg-teal-950/30">
-            <div className="mb-2.5 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+          <section className="rounded-2xl border border-brand-300/70 bg-brand-50/60 p-5 dark:border-brand-900/80 dark:bg-brand-950/30">
+            <div className="mb-2.5 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-brand-800 dark:text-brand-300">
               <Compass className="h-4 w-4" />
               <span>Intinya Gini (3 Poin Cepat)</span>
             </div>
             <ol className="space-y-2 text-[15px] leading-relaxed text-ink dark:text-ink-dark">
               {chapter.intinyaGini.map((point, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-700 font-mono text-[11px] font-bold text-white dark:bg-teal-400 dark:text-zinc-950">
+                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 font-mono text-[11px] font-bold text-white dark:bg-brand-400 dark:text-zinc-950">
                     {idx + 1}
                   </span>
                   <span>{point}</span>
@@ -252,7 +254,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                     className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                       isUnderstood
                         ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
-                        : 'border-border-light bg-surface text-ink-muted hover:border-teal-500/60 hover:text-ink dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark-muted'
+                        : 'border-border-light bg-surface text-ink-muted hover:border-brand-500/60 hover:text-ink dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark-muted'
                     }`}
                   >
                     {isUnderstood ? (
@@ -270,8 +272,8 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                 </div>
 
                 {section.analogy && (
-                  <div className="rounded-xl border-l-4 border-teal-600 bg-paper-subtle/80 px-4 py-3 text-[15px] leading-relaxed text-ink dark:border-teal-400 dark:bg-surface-dark-subtle/80 dark:text-ink-dark">
-                    <span className="mr-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                  <div className="rounded-xl border-l-4 border-brand-600 bg-paper-subtle/80 px-4 py-3 text-[15px] leading-relaxed text-ink dark:border-brand-400 dark:bg-surface-dark-subtle/80 dark:text-ink-dark">
+                    <span className="mr-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-800 dark:text-brand-300">
                       Analogi:
                     </span>
                     <RichText text={section.analogy} />
@@ -294,6 +296,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                         title={nb.title}
                         subtitle={nb.subtitle}
                         code={nb.code}
+                        badge={nb.badge ?? courseCodeBadge}
                         variant={nb.variant}
                       />
                     ))}
@@ -332,7 +335,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                                       key={cIdx}
                                       className={`px-3 py-2 align-top leading-snug ${
                                         cIdx === 0
-                                          ? 'font-mono font-semibold text-teal-800 dark:text-teal-300'
+                                          ? 'font-mono font-semibold text-brand-800 dark:text-brand-300'
                                           : 'text-ink dark:text-ink-dark'
                                       }`}
                                     >
@@ -383,9 +386,9 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectChapter(prevChapter.id)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-left text-xs font-semibold text-ink transition-colors duration-150 hover:border-teal-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-left text-xs font-semibold text-ink transition-colors duration-150 hover:border-brand-500/50 hover:bg-paper-subtle dark:border-border-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-surface-dark-subtle"
               >
-                <ArrowLeft className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" />
                 <span>
                   Bab {prevChapter.number}: {prevChapter.shortTitle}
                 </span>
@@ -398,7 +401,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectChapter(nextChapter.id)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-right text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-right text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
               >
                 <span>
                   Lanjut Bab {nextChapter.number}: {nextChapter.shortTitle}
@@ -409,7 +412,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenUas}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-teal-500 dark:text-zinc-950"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright dark:bg-brand-400 dark:text-zinc-950"
               >
                 <GraduationCap className="h-4 w-4" />
                 <span>Uji Pemahaman di Mockup UAS</span>

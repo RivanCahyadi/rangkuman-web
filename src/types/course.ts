@@ -8,7 +8,17 @@ export type SimulatorId =
   | 'bst'
   | 'graph-reps'
   | 'multilist-topo'
-  | 'complexity';
+  | 'complexity'
+  | 'os-memory'
+  | 'os-virtual-memory'
+  | 'os-mass-storage'
+  | 'os-io-systems'
+  | 'os-fs-interface'
+  | 'os-fs-implementation'
+  | 'os-protection'
+  | 'os-security';
+
+export type CourseTheme = 'teal' | 'cobalt';
 
 export interface NotationBlock {
   id: string;
@@ -16,6 +26,7 @@ export interface NotationBlock {
   subtitle?: string;
   code: string;
   caption?: string;
+  badge?: string;
   variant?: 'default' | 'uas-pattern' | 'comparison';
 }
 
@@ -101,6 +112,15 @@ export interface CourseData {
   institution: string;
   semesterInfo: string;
   tagline: string;
+  accentTheme?: CourseTheme;
+  codeBlockDefaultBadge?: string;
+  uasBadgeText?: string;
+  uasSummaryText?: string;
+  uasExamNote?: string;
+  essayDraftLabel?: string;
+  essayDraftTip?: string;
+  essayDraftPlaceholder?: string;
+  referenceSolutionTitle?: string;
   chapters: Chapter[];
   uasQuestions: UasQuestion[];
 }

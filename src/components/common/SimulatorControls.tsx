@@ -91,7 +91,7 @@ export const SimulatorControls: React.FC<SimulatorControlsProps> = ({
               onClick={onTogglePlay}
               disabled={safeTotal <= 1}
               aria-label={isPlaying ? 'Jeda simulasi' : 'Jalankan simulasi'}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-40 dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-40 dark:bg-brand-400 dark:text-zinc-950 dark:hover:bg-brand-300"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -119,7 +119,7 @@ export const SimulatorControls: React.FC<SimulatorControlsProps> = ({
                     onClick={() => onChangeSpeed(opt.ms)}
                     className={`cursor-pointer rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold transition-colors duration-150 ${
                       speedMs === opt.ms
-                        ? 'bg-surface text-teal-800 shadow-xs dark:bg-surface-dark dark:text-teal-300'
+                        ? 'bg-surface text-brand-800 shadow-xs dark:bg-surface-dark dark:text-brand-300'
                         : 'text-ink-muted hover:text-ink dark:text-ink-dark-muted dark:hover:text-ink-dark'
                     }`}
                   >
@@ -152,12 +152,12 @@ export const SimulatorControls: React.FC<SimulatorControlsProps> = ({
               onChange={(e) => onJumpStep(Number(e.target.value))}
               disabled={safeTotal <= 1}
               aria-label="Scrubber langkah simulasi"
-              className="h-1.5 flex-1 cursor-pointer accent-teal-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-1.5 flex-1 cursor-pointer accent-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
             />
           ) : (
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-subtle dark:bg-surface-dark-subtle">
               <div
-                className="h-full rounded-full bg-teal-600 transition-all duration-150 dark:bg-teal-400"
+                className="h-full rounded-full bg-brand-600 transition-all duration-150 dark:bg-brand-400"
                 style={{ width: `${((clampedStep + 1) / safeTotal) * 100}%` }}
               />
             </div>

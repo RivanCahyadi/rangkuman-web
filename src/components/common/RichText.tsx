@@ -24,7 +24,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className = '' }) => {
           return (
             <code
               key={idx}
-              className="rounded bg-paper-subtle px-1.5 py-0.5 font-mono text-[0.875em] font-medium text-teal-800 dark:bg-surface-dark-subtle dark:text-teal-300"
+              className="rounded bg-paper-subtle px-1.5 py-0.5 font-mono text-[0.875em] font-medium text-brand-800 dark:bg-surface-dark-subtle dark:text-brand-300"
             >
               {token.slice(1, -1)}
             </code>
